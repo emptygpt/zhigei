@@ -1,0 +1,2425 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; img-src blob: data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"
+    />
+    <meta name="referrer" content="no-referrer" />
+    <title>只给 · 只分享选中的部分</title>
+    <style>
+      :root {
+        --ink: #14213c;
+        --text: #43506a;
+        --dim: #637088;
+        --blue: #2659e8;
+        --deep: #1843bb;
+        --hint: #eef3ff;
+        --line: #dce2ed;
+        --sheet: #fff;
+        --board: clamp(335px, calc(100svh - 441px), 610px);
+        font:
+          15px/1.5 -apple-system,
+          BlinkMacSystemFont,
+          "Segoe UI",
+          "PingFang SC",
+          "Microsoft YaHei",
+          "Noto Sans CJK SC",
+          sans-serif;
+        color: var(--ink);
+        background: #f7f9fc;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body,
+      h1,
+      h2,
+      p {
+        margin: 0;
+      }
+      button,
+      input {
+        font: inherit;
+        color: inherit;
+      }
+      button,
+      a {
+        touch-action: manipulation;
+      }
+      button {
+        border: 0;
+        background: none;
+        padding: 0;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        white-space: nowrap;
+        min-height: 36px;
+        font-size: 14px;
+        font-weight: 550;
+        border-radius: 9px;
+        transition:
+          background-color 0.13s,
+          color 0.13s,
+          transform 0.13s;
+      }
+      button:hover {
+        background: #eef2f9;
+        color: var(--blue);
+      }
+      button:active:not(:disabled) {
+        transform: translateY(1px);
+      }
+      button:disabled {
+        cursor: default;
+        color: #a2aec1;
+        background: none;
+      }
+      button:focus-visible,
+      input:focus-visible,
+      [tabindex]:focus-visible {
+        outline: 3px solid #88aaff;
+        outline-offset: 2px;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      .i {
+        width: 19px;
+        height: 19px;
+        flex: none;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.8;
+        stroke-linejoin: round;
+        stroke-linecap: round;
+      }
+      .row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .between {
+        justify-content: space-between;
+      }
+      .icon {
+        width: 36px;
+        flex: none;
+      }
+      .quiet {
+        color: var(--text);
+        padding: 0 10px;
+      }
+      .primary,
+      .dark,
+      .stroke {
+        min-height: 44px;
+        padding: 0 21px;
+        font-weight: 600;
+        border-radius: 11px;
+        font-size: 15px;
+      }
+      .primary {
+        background: var(--blue);
+        color: white;
+        box-shadow: 0 2px 3px #1f54df20;
+      }
+      .primary:hover {
+        color: white;
+        background: var(--deep);
+      }
+      .dark {
+        background: var(--ink);
+        color: white;
+      }
+      .dark:hover {
+        background: #263756;
+        color: #fff;
+      }
+      .stroke {
+        background: white;
+        border: 1px solid #ced6e5;
+      }
+      .stroke:hover {
+        border-color: #9bb4fc;
+        background: #f7f9ff;
+      }
+      .primary:disabled,
+      .stroke:disabled {
+        background: #f0f3f9;
+        color: #8893a6;
+        box-shadow: none;
+      }
+      .sep {
+        height: 18px;
+        width: 1px;
+        background: var(--line);
+        margin: 0 7px;
+        flex: none;
+      }
+      .wrap {
+        width: min(1280px, 92%);
+        margin: auto;
+      }
+      header {
+        border-bottom: 1px solid #e4e8f1;
+        background: white;
+      }
+      header > .wrap {
+        height: 65px;
+      }
+      .brand {
+        gap: 9px;
+        font-size: 25px;
+        font-weight: 900;
+        letter-spacing: -1px;
+        line-height: 1;
+      }
+      .brand svg {
+        width: 37px;
+        height: 37px;
+      }
+      .local {
+        color: #4b6073;
+        font-size: 13px;
+        gap: 6px;
+      }
+      .local .i {
+        color: #138060;
+        width: 17px;
+      }
+      .headBtns {
+        gap: 4px;
+      }
+      .intro {
+        padding: clamp(24px, 3.1vh, 42px) 0 22px;
+        align-items: center;
+      }
+      h1 {
+        font-size: clamp(27px, 2.5vw, 38px);
+        letter-spacing: -0.04em;
+        line-height: 1.3;
+        font-weight: 800;
+      }
+      .intro p {
+        color: var(--dim);
+        margin-top: 9px;
+        font-size: 15px;
+      }
+      .openbox {
+        gap: 17px;
+      }
+      .openbox .primary {
+        padding: 0 25px;
+        min-height: 48px;
+        font-size: 16px;
+      }
+      .paste {
+        font-size: 13px;
+        color: var(--dim);
+        gap: 4px;
+      }
+      kbd {
+        display: inline-block;
+        font-weight: 600;
+        font-family: inherit;
+        font-size: 12px;
+        background: white;
+        line-height: 22px;
+        padding: 0 6px;
+        border: 1px solid #d6deeb;
+        border-bottom-width: 2px;
+        border-radius: 5px;
+        color: var(--text);
+      }
+      .studio {
+        background: white;
+        border-radius: 20px;
+        overflow: hidden;
+        border: 1px solid var(--line);
+        box-shadow:
+          0 12px 32px -18px #29406925,
+          0 2px 5px #22365503;
+      }
+      .audience {
+        padding: 13px 23px;
+        min-height: 65px;
+        border-bottom: 1px solid var(--line);
+        gap: 16px;
+      }
+      .audLabel {
+        font-size: 14px;
+        font-weight: 600;
+        color: var(--text);
+        gap: 7px;
+        white-space: nowrap;
+      }
+      .audLabel .i {
+        color: #627291;
+      }
+      .tabs {
+        display: flex;
+        gap: 6px;
+        flex-wrap: wrap;
+        align-items: center;
+        min-width: 0;
+      }
+      .person {
+        display: flex;
+        align-items: center;
+        border-radius: 9px;
+        color: var(--text);
+      }
+      .person button {
+        padding: 0 15px;
+        max-width: 174px;
+        min-height: 37px;
+      }
+      .person span {
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .person.active {
+        background: #e9efff;
+        color: #164bda;
+      }
+      .person.active button:first-child {
+        padding-right: 4px;
+        font-weight: 700;
+      }
+      .person.active button:hover {
+        background: transparent;
+      }
+      .person.active .edit {
+        padding: 0 10px 0 6px;
+      }
+      .person.active .edit:hover {
+        color: var(--ink);
+      }
+      .edit .i {
+        width: 15px;
+      }
+      .tabs > .quiet {
+        font-size: 13px;
+        color: #596980;
+        gap: 4px;
+      }
+      .tabs > .quiet:hover {
+        color: var(--blue);
+      }
+      .tabs > .quiet .i {
+        width: 16px;
+      }
+      .audience > #example {
+        margin-left: auto;
+        font-size: 13px;
+        color: #5d6d87;
+      }
+      .audience > #example:hover {
+        color: var(--blue);
+      }
+      #example .i {
+        width: 16px;
+      }
+      .columns {
+        position: relative;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+      }
+      .panel {
+        min-width: 0;
+      }
+      .panel + .panel {
+        border-left: 1px solid var(--line);
+      }
+      .bar,
+      .foot {
+        padding: 0 22px;
+        min-height: 63px;
+        gap: 8px;
+      }
+      .bar h2,
+      .bar .row {
+        gap: 8px;
+      }
+      .bar h2 {
+        font-size: 16px;
+        font-weight: 700;
+        white-space: nowrap;
+      }
+      .bar h2 .i {
+        width: 20px;
+        height: 20px;
+      }
+      .badge {
+        font-size: 12px;
+        color: #586780;
+        font-weight: 500;
+        background: #f0f3f8;
+        white-space: nowrap;
+        padding: 3px 8px;
+        border-radius: 6px;
+      }
+      .bar .actions {
+        gap: 0;
+        color: var(--text);
+      }
+      .bar .viewActions {
+        gap: 10px;
+      }
+      .toggle {
+        background: #eff2f8;
+        padding: 3px;
+        border-radius: 9px;
+        display: flex;
+      }
+      .toggle button {
+        min-height: 29px;
+        padding: 0 12px;
+        font-size: 13px;
+        color: #536179;
+        gap: 5px;
+        border-radius: 7px;
+      }
+      .toggle .i {
+        width: 15px;
+        height: 15px;
+      }
+      .toggle [aria-pressed="true"] {
+        background: white;
+        color: #1b46c7;
+        box-shadow: 0 1px 4px #17345a21;
+      }
+      .expand {
+        color: var(--text);
+      }
+      .stage {
+        height: var(--board);
+        position: relative;
+        isolation: isolate;
+        overflow: hidden;
+        background-color: #edf1f7;
+        background-image: radial-gradient(#cdd5e280 0.95px, transparent 1px);
+        background-size: 14px 14px;
+        background-position: center;
+      }
+      .output {
+        background: #f2f6ff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-direction: column;
+        gap: 15px;
+        cursor: zoom-in;
+      }
+      .output.empty {
+        cursor: default;
+      }
+      .link {
+        position: absolute;
+        z-index: 3;
+        top: calc(63px + var(--board) / 2);
+        left: 50%;
+        transform: translate(-50%, -50%);
+        background: #fff;
+        border: 1px solid var(--line);
+        box-shadow: 0 2px 6px #1827430a;
+        display: grid;
+        place-items: center;
+        border-radius: 50%;
+        width: 38px;
+        height: 38px;
+        color: var(--blue);
+        pointer-events: none;
+      }
+      .link .i {
+        width: 22px;
+        height: 22px;
+        stroke-width: 2.1;
+      }
+      .sheet {
+        position: absolute;
+        box-shadow:
+          0 8px 24px #162e5e1c,
+          0 1px 4px #192b451a;
+        touch-action: none;
+        user-select: none;
+        -webkit-user-select: none;
+        cursor: crosshair;
+        -webkit-touch-callout: none;
+      }
+      .sheet canvas,
+      .sheet #marks {
+        position: absolute;
+        width: 100%;
+        height: 100%;
+        top: 0;
+        left: 0;
+        display: block;
+        pointer-events: none;
+      }
+      .stage:has(.sheet.hand),
+      .sheet.hand {
+        cursor: grab;
+        touch-action: none;
+      }
+      .dragging,
+      .sheet.dragging {
+        cursor: grabbing;
+      }
+      .box {
+        position: absolute;
+        box-shadow:
+          0 0 0 2px #2458f9,
+          inset 0 0 0 1px #ffffff93;
+      }
+      .box.hot {
+        box-shadow:
+          0 0 0 2px #144aff,
+          inset 0 0 0 1px #ffffffcb;
+      }
+      .number {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        position: absolute;
+        background: #2458ed;
+        color: white;
+        width: 22px;
+        height: 22px;
+        top: -2px;
+        left: -27px;
+        border-radius: 6px 0 0 6px;
+        font-size: 12px;
+        font-weight: 700;
+        box-shadow: 0 1px 4px #143d9730;
+      }
+      .knob {
+        width: 10px;
+        height: 10px;
+        background: white;
+        border: 2px solid #144aff;
+        position: absolute;
+        transform: translate(-50%, -50%);
+        border-radius: 3px;
+      }
+      .result {
+        display: block;
+        max-width: calc(100% - 90px);
+        max-height: calc(100% - 70px);
+        width: auto;
+        height: auto;
+        box-shadow:
+          0 8px 30px #213f841a,
+          0 1px 3px #17305d10;
+        pointer-events: none;
+      }
+      .placeholder {
+        text-align: center;
+        color: var(--dim);
+        padding: 15px;
+        font-size: 14px;
+      }
+      .placeholder > .i {
+        width: 44px;
+        height: 44px;
+        color: #8ca6de;
+        stroke-width: 1.25;
+        margin-bottom: 10px;
+      }
+      .placeholder b {
+        display: block;
+        color: var(--ink);
+        margin-bottom: 6px;
+        font-size: 16px;
+      }
+      .placeholder button {
+        margin: 15px auto;
+        display: flex;
+      }
+      .foot {
+        min-height: 73px;
+      }
+      .zoom {
+        gap: 1px;
+        color: var(--text);
+      }
+      .zoom .i {
+        width: 18px;
+      }
+      .zoom #fit {
+        font-size: 13px;
+        min-width: 49px;
+      }
+      .zoom [aria-pressed="true"] {
+        background: var(--hint);
+        color: var(--deep);
+      }
+      .foot small,
+      .meta {
+        font-size: 13px;
+        color: var(--dim);
+        white-space: nowrap;
+      }
+      .foot .meta {
+        gap: 7px;
+      }
+      .meta .i {
+        width: 16px;
+        color: var(--blue);
+      }
+      .exportBtns {
+        gap: 10px;
+        margin-left: auto;
+      }
+      .note {
+        font-size: 13px;
+        line-height: 1.75;
+        color: #5c6b84;
+        margin: 15px 0 16px;
+        gap: 7px;
+        justify-content: center;
+      }
+      .note .i {
+        width: 17px;
+        flex: none;
+      }
+      .mobile,
+      .jump {
+        display: none;
+      }
+      #toast {
+        position: fixed;
+        left: 50%;
+        bottom: 30px;
+        transform: translateX(-50%);
+        padding: 12px 20px;
+        border-radius: 12px;
+        background: var(--ink);
+        color: white;
+        font-size: 14px;
+        box-shadow: 0 5px 18px #14213c29;
+        z-index: 6;
+        max-width: min(92%, 600px);
+        width: max-content;
+      }
+      #drop {
+        position: fixed;
+        inset: 10px;
+        display: grid;
+        place-items: center;
+        background: #f7f9fffa;
+        color: var(--blue);
+        font-size: clamp(20px, 3vw, 34px);
+        font-weight: 700;
+        border: 2px dashed #99b4ff;
+        border-radius: 18px;
+        pointer-events: none;
+        z-index: 5;
+      }
+      dialog {
+        border: 0;
+        color: var(--ink);
+        border-radius: 20px;
+        padding: 28px;
+        max-width: min(92vw, 490px);
+        width: 100%;
+        box-shadow: 0 12px 60px #17274624;
+      }
+      dialog::backdrop {
+        background: #11234469;
+        backdrop-filter: blur(4px);
+      }
+      dialog h2 {
+        font-size: 21px;
+      }
+      dialog p {
+        font-size: 14px;
+        color: var(--text);
+        line-height: 1.85;
+        margin: 15px 0;
+      }
+      dialog b {
+        color: var(--ink);
+      }
+      .done {
+        justify-content: flex-end;
+        margin-top: 22px;
+      }
+      .danger {
+        color: #b43131;
+      }
+      .danger:hover {
+        color: #b43131;
+        background: #fff0f0;
+      }
+      .done .danger {
+        margin-right: auto;
+      }
+      input[type="text"] {
+        width: 100%;
+        border: 1px solid #aebcd3;
+        padding: 12px;
+        border-radius: 9px;
+        font-size: 16px;
+        margin: 12px 0 0;
+      }
+      .hint {
+        display: block;
+        margin-top: 16px;
+        font-size: 14px;
+        color: var(--dim);
+      }
+      #show {
+        width: 100vw;
+        height: 100dvh;
+        max-height: none;
+        max-width: none;
+        margin: 0;
+        padding: 0;
+        border-radius: 0;
+        background: #111c33;
+        color: white;
+      }
+      #show::backdrop {
+        background: #111c33;
+      }
+      #show[open] {
+        display: flex;
+        flex-direction: column;
+      }
+      #show .row {
+        padding: 12px 16px;
+        justify-content: flex-end;
+        flex-wrap: wrap;
+      }
+      #show button {
+        color: #fff;
+        padding: 0 12px;
+      }
+      #show button:hover {
+        background: #ffffff25;
+      }
+      #large {
+        flex: 1;
+        min-height: 0;
+        display: flex;
+        overflow: auto;
+        padding: 8px 16px 24px;
+      }
+      #large canvas {
+        margin: auto;
+        max-width: 100%;
+        max-height: 100%;
+        height: auto;
+        object-fit: contain;
+        cursor: zoom-in;
+      }
+      #large.actual canvas {
+        max-width: none;
+        max-height: none;
+        cursor: zoom-out;
+        flex: none;
+      }
+      @media (min-width: 901px) and (max-height: 850px) {
+        :root {
+          --board: clamp(278px, calc(100svh - 382px), 468px);
+        }
+        header > .wrap {
+          height: 58px;
+        }
+        .intro {
+          padding: 19px 0;
+        }
+        .intro h1 {
+          font-size: 30px;
+        }
+        .intro p {
+          margin-top: 5px;
+        }
+        .audience {
+          min-height: 57px;
+          padding-block: 9px;
+        }
+        .bar {
+          min-height: 55px;
+        }
+        .link {
+          top: calc(55px + var(--board) / 2);
+        }
+        .foot {
+          min-height: 66px;
+        }
+        .note {
+          margin-top: 13px;
+        }
+      }
+      @media (max-width: 1120px) {
+        .wrap {
+          width: 95%;
+        }
+        .foot,
+        .bar {
+          padding-inline: 15px;
+        }
+        .foot small {
+          font-size: 12px;
+        }
+        .exportBtns button {
+          padding: 0 16px;
+        }
+        .intro p {
+          font-size: 14px;
+        }
+        .meta .i {
+          display: none;
+        }
+        .zoom .sep {
+          margin: 0 3px;
+        }
+        .paste {
+          font-size: 12px;
+        }
+        .result {
+          max-width: calc(100% - 64px);
+        }
+      }
+      @media (max-width: 900px) {
+        :root {
+          --board: clamp(300px, 55vw, 500px);
+        }
+        .wrap {
+          max-width: 710px;
+          width: 93%;
+        }
+        header > .wrap {
+          height: 60px;
+        }
+        .brand {
+          font-size: 23px;
+        }
+        .brand svg {
+          width: 33px;
+          height: 33px;
+        }
+        .intro {
+          padding: 24px 0 21px;
+        }
+        .intro p {
+          font-size: 14px;
+        }
+        .paste,
+        .link,
+        .desktop {
+          display: none;
+        }
+        .columns {
+          display: block;
+        }
+        .panel + .panel {
+          border: 0;
+          border-top: 1px solid var(--line);
+        }
+        .bar {
+          min-height: 56px;
+        }
+        .foot {
+          min-height: 65px;
+        }
+        .audience {
+          padding: 10px 15px;
+          gap: 8px;
+          min-height: 57px;
+        }
+        .audience > #example {
+          padding: 0 6px;
+        }
+        .audLabel .i {
+          display: none;
+        }
+        .tabs {
+          gap: 3px;
+        }
+        .person button {
+          padding: 0 11px;
+          min-height: 36px;
+        }
+        .mobile,
+        .jump {
+          display: inline-flex;
+        }
+        .jump {
+          color: var(--blue);
+          font-size: 13px;
+          gap: 3px;
+        }
+        .jump .i {
+          width: 16px;
+        }
+        .mobile {
+          margin-top: 8px;
+        }
+        .intro .openbox button {
+          padding: 0 18px;
+          min-height: 43px;
+          font-size: 15px;
+        }
+        .output {
+          height: clamp(210px, 46vw, 350px);
+        }
+        .output.empty {
+          height: 180px;
+        }
+        .result {
+          max-height: calc(100% - 50px);
+        }
+        .note {
+          align-items: flex-start;
+          text-align: left;
+          padding: 0 6px;
+        }
+        .note .i {
+          margin-top: 3px;
+        }
+        .studio {
+          border-radius: 16px;
+        }
+        #editStage {
+          scroll-margin: 10px;
+        }
+        .zoom .sep {
+          margin-inline: 5px;
+        }
+      }
+      @media (max-width: 610px) {
+        :root {
+          --board: clamp(250px, 78vw, 410px);
+        }
+        .headBtns .sep,
+        .headBtns .quiet span,
+        .brand + .sep,
+        .audLabel,
+        .badge .long,
+        .actions .sep,
+        .actions .quiet span,
+        .viewActions .i.onlywide,
+        .paste,
+        .openbox .i,
+        .desktop,
+        .meta .more {
+          display: none;
+        }
+        .headBtns .quiet {
+          width: 37px;
+          padding: 0;
+        }
+        .headBtns {
+          gap: 0;
+        }
+        .local {
+          margin-left: 5px;
+          font-size: 12px;
+        }
+        .brand {
+          font-size: 21px;
+          gap: 6px;
+        }
+        .brand svg {
+          width: 30px;
+          height: 30px;
+        }
+        .intro {
+          display: grid;
+          grid-template-columns: 1fr auto;
+          gap: 8px 3px;
+          padding: 19px 2px;
+        }
+        .intro > div:first-child {
+          display: contents;
+        }
+        h1 {
+          font-size: clamp(20px, 5.55vw, 28px);
+          letter-spacing: -0.05em;
+        }
+        .intro p {
+          grid-row: 2;
+          grid-column: 1/-1;
+          font-size: 13px;
+          margin: 0;
+        }
+        .intro .openbox button {
+          padding: 0 12px;
+          min-height: 38px;
+          border-radius: 9px;
+          font-size: 14px;
+        }
+        .audience {
+          padding: 8px 10px;
+          gap: 2px;
+        }
+        .audience > #example {
+          width: 32px;
+          flex: none;
+        }
+        .audience > #example span {
+          display: none;
+        }
+        .audience > #example .i {
+          width: 18px;
+        }
+        .person button {
+          font-size: 13px;
+          padding-inline: 9px;
+          max-width: 122px;
+        }
+        .tabs {
+          gap: 1px;
+        }
+        .tabs > .quiet {
+          padding: 0 6px;
+          gap: 1px;
+        }
+        .bar,
+        .foot {
+          padding: 0 11px;
+        }
+        .bar {
+          min-height: 51px;
+        }
+        .bar h2 {
+          font-size: 14px;
+          gap: 5px;
+        }
+        .bar h2 .i {
+          width: 17px;
+        }
+        .badge {
+          font-size: 11px;
+          padding: 2px 6px;
+        }
+        .bar .actions .quiet,
+        .icon {
+          width: 33px;
+          padding: 0;
+        }
+        .bar .row {
+          gap: 4px;
+        }
+        .bar .actions {
+          gap: 0;
+        }
+        .toggle button {
+          padding: 0 9px;
+          min-height: 27px;
+          font-size: 12px;
+        }
+        .toggle .i {
+          display: none;
+        }
+        .bar .viewActions {
+          gap: 4px;
+        }
+        .foot {
+          min-height: 55px;
+        }
+        .export {
+          min-height: 68px;
+        }
+        .exportBtns button {
+          font-size: 14px;
+          min-height: 41px;
+          padding: 0 14px;
+          gap: 5px;
+        }
+        .exportBtns button .i {
+          width: 16px;
+        }
+        .exportBtns {
+          gap: 6px;
+        }
+        .meta {
+          font-size: 12px;
+        }
+        .zoom .sep {
+          margin: 0 2px;
+        }
+        .zoom #fit {
+          min-width: 38px;
+        }
+        .number {
+          width: 17px;
+          height: 18px;
+          font-size: 10px;
+          left: -20px;
+        }
+        .result {
+          max-width: calc(100% - 42px);
+          max-height: calc(100% - 40px);
+        }
+        .output {
+          height: clamp(185px, 57vw, 300px);
+        }
+        .note {
+          font-size: 12px;
+          margin: 13px 0 22px;
+        }
+        dialog {
+          padding: 20px;
+        }
+        .done {
+          gap: 5px;
+        }
+        .done button {
+          padding-inline: 12px;
+        }
+        .foot .jump {
+          font-size: 13px;
+        }
+        .note {
+          letter-spacing: -0.025em;
+        }
+        .wrap {
+          width: 94%;
+        }
+      }
+      @media (max-width: 370px) {
+        .exportBtns button {
+          padding: 0 10px;
+        }
+        .exportBtns button .i,
+        .bar h2 .i,
+        .jump .i {
+          display: none;
+        }
+        .local {
+          gap: 3px;
+        }
+        .headBtns .quiet {
+          width: 32px;
+        }
+        .foot,
+        .bar {
+          padding-inline: 8px;
+        }
+        .intro .openbox button {
+          font-size: 13px;
+          padding: 0 10px;
+        }
+        .tabs > .quiet {
+          font-size: 12px;
+        }
+        .bar .actions .icon {
+          width: 30px;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        * {
+          transition: none !important;
+        }
+      }
+      .yunova-cta {
+        margin: 18px auto max(18px, env(safe-area-inset-bottom));
+        padding: 0 16px;
+        text-align: center;
+        color: #68758b;
+        font-size: 12px;
+        line-height: 1.6;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="wrap row between">
+        <div class="row">
+          <div class="brand row">
+            <svg viewBox="0 0 40 40" aria-hidden="true">
+              <rect x="2" y="3" width="29" height="29" rx="8" fill="#b9d1ff" />
+              <rect x="9" y="9" width="29" height="29" rx="8" fill="#2659e8" />
+              <path d="M9 17Q9 9 17 9h14v14q0 9-9 9H9Z" fill="#1744cf" />
+              <path
+                d="M15 19v-4h5m5 6v5h-5"
+                stroke="white"
+                stroke-width="3.2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                fill="none"
+              /></svg
+            >只给
+          </div>
+          <span class="sep"></span><span class="row local"><i data-i="shield"></i>仅在本机处理</span>
+        </div>
+        <div class="row headBtns">
+          <button class="quiet" id="helpBtn" aria-label="使用帮助" title="使用帮助">
+            <i data-i="help"></i><span>使用帮助</span></button
+          ><span class="sep"></span
+          ><button class="quiet" id="wipe" aria-label="清空原图与所有选区" title="清空原图与所有选区">
+            <i data-i="trash"></i><span>全部清空</span>
+          </button>
+        </div>
+      </div>
+    </header>
+    <main class="wrap">
+      <div class="row between intro">
+        <div>
+          <h1>只分享选中的部分</h1>
+          <p>框选几处拼成新图，给不同的人看不同的内容。</p>
+        </div>
+        <div class="row openbox">
+          <span class="row paste">拖入图片，或按 <kbd id="mod">Ctrl</kbd> <kbd>V</kbd> 粘贴</span
+          ><button class="primary" id="open"><i data-i="imagePlus"></i>打开图片</button
+          ><input
+            type="file"
+            id="file"
+            hidden
+            accept="image/png,image/jpeg,image/webp,image/avif,image/bmp,image/gif"
+          />
+        </div>
+      </div>
+      <div class="studio">
+        <div class="row audience">
+          <span class="row audLabel"><i data-i="people"></i>分享给</span>
+          <div class="tabs" id="people" role="group" aria-label="切换分享对象"></div>
+          <button class="quiet" id="example"><i data-i="reset"></i><span>重置示例</span></button>
+        </div>
+        <div class="columns">
+          <section class="panel" aria-label="图片编辑">
+            <div class="bar row between">
+              <div class="row">
+                <h2 class="row"><i data-i="crop"></i>我的原图</h2>
+                <span class="badge" id="demoLabel">车票示例</span>
+              </div>
+              <div class="row actions">
+                <button id="undo" class="icon" title="撤销" aria-label="撤销"><i data-i="undo"></i></button
+                ><button id="redo" class="icon" title="重做" aria-label="重做"><i data-i="redo"></i></button
+                ><span class="sep"></span
+                ><button class="quiet" id="remove" title="删除当前选区" aria-label="删除当前选区">
+                  <i data-i="minusBox"></i><span>移除</span></button
+                ><button
+                  id="reset"
+                  class="quiet"
+                  aria-label="清除这份的全部选区"
+                  title="清除这份的全部选区"
+                >
+                  <i data-i="reset"></i><span>重选</span>
+                </button>
+              </div>
+            </div>
+            <div class="stage" id="editStage">
+              <div
+                id="sheet"
+                class="sheet"
+                tabindex="0"
+                role="group"
+                aria-label="拖动框选，或按 N 新增选区、方向键移动、Shift 加方向键调整大小"
+              >
+                <canvas id="source"></canvas><canvas id="shade"></canvas>
+                <div id="marks"></div>
+              </div>
+              <div
+                class="placeholder"
+                hidden
+                id="emptySource"
+                style="position: absolute; inset: 50% 0 auto; transform: translateY(-50%)"
+              >
+                <i data-i="imagePlus"></i><b>从一张图片开始</b>可打开照片、截图或粘贴图片<button
+                  id="choose"
+                  class="stroke"
+                >
+                  选择图片
+                </button>
+              </div>
+            </div>
+            <div class="foot row between">
+              <div class="row zoom">
+                <button
+                  class="icon"
+                  id="select"
+                  aria-pressed="true"
+                  aria-label="框选和调整"
+                  title="框选和调整"
+                >
+                  <i data-i="select"></i></button
+                ><button class="icon" id="pan" aria-pressed="false" title="平移原图" aria-label="平移原图">
+                  <i data-i="hand"></i></button
+                ><span class="sep"></span
+                ><button class="icon" id="less" aria-label="缩小" title="缩小">
+                  <i data-i="minus"></i></button
+                ><button id="fit" title="适应窗口" aria-label="适应窗口">适应</button
+                ><button class="icon" id="more" aria-label="放大" title="放大">
+                  <i data-i="plus"></i>
+                </button>
+              </div>
+              <small class="desktop" id="guide">拖动框选 · 拖角调整</small
+              ><button id="jump" class="jump">看结果<i data-i="expand"></i></button>
+            </div>
+          </section>
+          <div class="link"><i data-i="arrow"></i></div>
+          <section class="panel" aria-label="分享结果" id="preview">
+            <div class="bar row between">
+              <h2 class="row"><i data-i="eye"></i>对方看到的</h2>
+              <div class="row viewActions">
+                <div class="toggle" role="group" aria-label="图片排版">
+                  <button id="stack" title="按框选顺序上下拼接" aria-pressed="true">
+                    <i data-i="stack"></i>拼接</button
+                  ><button id="place" title="保留选区的原位置，其他地方留白" aria-pressed="false">
+                    <i data-i="place"></i>原位
+                  </button>
+                </div>
+                <button class="icon expand" id="expand" aria-label="放大查看结果" title="放大查看结果">
+                  <i data-i="expand"></i>
+                </button>
+              </div>
+            </div>
+            <div id="output" class="stage output">
+              <canvas class="result" id="result" aria-label="仅包含选区的图片"></canvas>
+              <div class="placeholder" id="empty">
+                <i data-i="select"></i><b>还没有选中内容</b>
+                <p>在原图上拖一个框，只留下想分享的部分。</p>
+              </div>
+            </div>
+            <div class="foot export row between">
+              <div class="row meta" role="status"><i data-i="check"></i><span id="status"></span></div>
+              <div class="row exportBtns">
+                <button class="stroke" id="save"><i data-i="download"></i>保存图片</button
+                ><button class="primary" id="copy"><i data-i="copy"></i>复制图片</button>
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+      <p class="note row"><i data-i="lock"></i>只导出框内的像素。发送前，请核对预览中的内容。</p>
+    </main>
+    <footer class="yunova-cta">这是 AI 一句话做出的产品 · 公众号 Yunova 看怎么做</footer>
+    <div id="toast" role="status" hidden></div>
+    <div id="drop" hidden>松开以打开这张图片</div>
+    <dialog id="help" aria-labelledby="helpTitle">
+      <div class="row between">
+        <h2 id="helpTitle">怎么用只给</h2>
+        <button class="icon" data-close aria-label="关闭帮助"><i data-i="close"></i></button>
+      </div>
+      <p>
+        <b>先试试换个人。</b>
+        同一张示例车票，点「接站人」看抵达时间和出口，点「报销」看车次和票价。点铅笔改名，点「新建」给别人单独选。
+      </p>
+      <p>
+        <b>打开自己的图片。</b>
+        拖入、粘贴或点「打开图片」。每张新图都从空白选区开始。拖出多个框，拖框内移动，拖角调整。放大后用手掌工具平移。
+      </p>
+      <p>
+        <b>核对后再发。</b>
+        拼接按框选顺序从上往下排。原位保留尺寸和相对位置，框外填白。点预览可只展示结果。请留意框内的小字、条码和反光。网页不会判断哪些内容敏感。
+      </p>
+      <p>
+        <b>使用键盘。</b> N 新增框，方括号键切换选区，方向键移动，Shift 加方向键调整宽高。Delete 移除，Ctrl
+        或 ⌘ 加 Z 撤销，另按 Shift 重做。
+      </p>
+      <p>
+        <b>本机处理。</b>
+        页面不上传图片，也不保存项目。清空或刷新后无法在这里恢复。已下载的文件和系统剪贴板由设备管理。
+      </p>
+      <div class="done row"><button class="primary" data-close>知道了</button></div>
+    </dialog>
+    <dialog id="naming" aria-labelledby="nameTitle">
+      <h2 id="nameTitle"></h2>
+      <label for="name" class="hint">给谁看</label
+      ><input
+        type="text"
+        id="name"
+        maxlength="16"
+        autocomplete="off"
+        spellcheck="false"
+        placeholder="例如，家人、客服、AI 助手"
+      />
+      <div class="row done">
+        <button class="quiet danger" id="deletePerson">删除这份</button
+        ><button class="quiet" data-close>取消</button
+        ><button class="primary" id="confirmName">新建</button>
+      </div>
+    </dialog>
+    <dialog id="confirm" aria-labelledby="confirmTitle">
+      <h2 id="confirmTitle"></h2>
+      <p id="question"></p>
+      <div class="done row">
+        <button class="stroke" data-close>取消</button><button class="dark" id="yes">确认</button>
+      </div>
+    </dialog>
+    <dialog id="show" aria-label="仅展示分享结果">
+      <div class="row">
+        <button id="actual"><i data-i="expand"></i><span>实际尺寸</span></button
+        ><button data-close aria-label="退出展示"><i data-i="close"></i>退出</button>
+      </div>
+      <div id="large"></div>
+    </dialog>
+    <script>
+      "use strict";
+      const $ = (id) => document.getElementById(id);
+      const icons = {
+        shield: "M12 3 4 6v6q0 6 8 10 8-4 8-10V6ZM8.5 12l2.5 2.5 4.5-5",
+        help: "M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M9 9a3 3 0 1 1 5 2.2Q12 12.5 12 14m0 3h.01",
+        trash: "M3 6h18M9 6V3h6v3M5 6l1 14a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1l1-14m-9 4v7m4-7v7",
+        imagePlus:
+          "M13 4H5a2 2 0 0 0-2 2v12q0 2 2 2h13q2 0 2-2v-6M3 17l5-5 4 4 3-3 5 5M10 8a1 1 0 1 1-2 0 1 1 0 1 1 2 0M19 2v7m-3.5-3.5h7",
+        people: "M14 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0M3 20v-1q0-4 7-4t7 4v1m0-16q5 4 0 8m2 3q3 1.2 3 5",
+        edit: "M15 5.5 18.5 9M4 16 16.5 3.5q1.5-1.5 3.5.5t.5 3.5L8 20l-5 1Z",
+        plus: "M12 5v14M5 12h14",
+        minus: "M5 12h14",
+        reset: "M4 4v6h6M4 10A8.5 8.5 0 1 1 5 17",
+        crop: "M3 6h13q2 0 2 2v13M6 3v13q0 2 2 2h13",
+        undo: "M9 5 3 11l6 6M3 11h11q7 0 7 8",
+        redo: "M15 5l6 6-6 6m6-6H10q-7 0-7 8",
+        minusBox: "M5 3h14q2 0 2 2v14q0 2-2 2H5q-2 0-2-2V5Q3 3 5 3M8 12h8",
+        select: "M8 3H5Q3 3 3 5v3m13-5h3q2 0 2 2v3M3 16v3q0 2 2 2h3m3-10 11 4.5-5 1.5-1.5 5Z",
+        hand: "M8 11V4a1.5 1.5 0 1 1 3 0v6m0-6V3a1.6 1.6 0 1 1 3.2 0v7m0-5a1.6 1.6 0 1 1 3.2 0v6m0-4a1.6 1.6 0 1 1 3.2 0v7c0 5-2.9 8-7 8-3 0-5.4-1.3-7.2-4L3 13c-1-2 1-3.7 2.7-2.2L8 13V9",
+        eye: "M2 12q4-8 10-8t10 8q-4 8-10 8T2 12Zm13 0a3 3 0 1 1-6 0 3 3 0 1 1 6 0",
+        stack: "M4 4h16v6H4ZM4 14h16v6H4Z",
+        place: "M3 4h18v16H3ZM7 8h4v3H7Zm7 6h3v2h-3Z",
+        expand: "M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6",
+        arrow: "M4 12h16m-7-7 7 7-7 7",
+        down: "M12 4v16m-7-7 7 7 7-7",
+        check: "M21.5 12A9.5 9.5 0 1 1 2.5 12a9.5 9.5 0 0 1 19 0M8 12l3 3 5-6",
+        download: "M12 3v12m-5-5 5 5 5-5M4 15v4q0 2 2 2h12q2 0 2-2v-4",
+        copy: "M11 8h8q2 0 2 2v9q0 2-2 2h-9q-2 0-2-2v-9q0-2 2-2ZM15 5q0-2-2-2H5Q3 3 3 5v8q0 2 2 2",
+        lock: "M6 10h12q2 0 2 2v7q0 2-2 2H6q-2 0-2-2v-7q0-2 2-2ZM8 10V7a4 4 0 1 1 8 0v3m4 4v3",
+        close: "M6 6l12 12M18 6 6 18",
+      };
+      function icon(key) {
+        const el = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+        el.setAttribute("viewBox", "0 0 24 24");
+        el.setAttribute("class", "i");
+        el.setAttribute("aria-hidden", "true");
+        const path = document.createElementNS(el.namespaceURI, "path");
+        path.setAttribute("d", icons[key]);
+        el.append(path);
+        return el;
+      }
+      document.querySelectorAll("[data-i]").forEach((el) => el.replaceWith(icon(el.dataset.i)));
+      if (/Mac|iPhone|iPad/.test(navigator.platform)) $("mod").textContent = "⌘";
+      // 虚构行程。插画和票面均在本地绘制，无字体、图片或地图请求。
+      function ticket() {
+        const c = document.createElement("canvas");
+        c.width = 1200;
+        c.height = 900;
+        const g = c.getContext("2d");
+        let seed = 859;
+        function rand() {
+          seed = (seed * 16807) % 2147483647;
+          return seed / 2147483647;
+        }
+        function rect(x, y, w, h, color) {
+          g.fillStyle = color;
+          g.fillRect(x, y, w, h);
+        }
+        function path(d, color, stroke, width = 1) {
+          const p = new Path2D(d);
+          if (color) {
+            g.fillStyle = color;
+            g.fill(p);
+          }
+          if (stroke) {
+            g.strokeStyle = stroke;
+            g.lineWidth = width;
+            g.stroke(p);
+          }
+        }
+        function disk(x, y, r, color) {
+          g.fillStyle = color;
+          g.beginPath();
+          g.arc(x, y, r, 0, Math.PI * 2);
+          g.fill();
+        }
+        function gradient(x, y, u, v, ...colors) {
+          const grad = g.createLinearGradient(x, y, u, v);
+          colors.forEach((color, i) => grad.addColorStop(i / (colors.length - 1), color));
+          return grad;
+        }
+        function text(
+          str,
+          x,
+          y,
+          size,
+          weight = 600,
+          color = "#13274d",
+          family = '"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif',
+        ) {
+          g.fillStyle = color;
+          g.font = `${weight} ${size}px ${family}`;
+          g.fillText(str, x, y);
+        }
+        rect(0, 0, c.width, c.height, "white");
+        g.save();
+        g.beginPath();
+        g.rect(0, 0, 1200, 410);
+        g.clip();
+        rect(0, 0, 1200, 274, gradient(0, 0, 0, 245, "#3287eb", "#86caff", "#ffd09d", "#ffae71"));
+        const sun = g.createRadialGradient(936, 144, 45, 936, 144, 270);
+        sun.addColorStop(0, "#ffad57a0");
+        sun.addColorStop(1, "#ffd49800");
+        rect(600, 0, 600, 280, sun);
+        disk(936, 143, 71, gradient(936, 65, 936, 201, "#fff6c4", "#ffbc5b"));
+        path(
+          "M400 140q28-8 53-9 24-23 49-12 30-42 82-22 21 1 29 22l55 9 101 6-247 9Z M1000 66l59-4q21-25 45-10 42-46 102-26v43l-228 3Z",
+          "#fff2ce9c",
+        );
+        for (let i = 0; i < 23; i++)
+          rect(400 + rand() * 800, 33 + rand() * 135, rand() * 123, rand() * 3, "#fff3d581");
+        for (const [x, y, s] of [
+          [739, 70, 1],
+          [792, 46, 0.73],
+          [829, 71, 0.55],
+          [718, 41, 0.44],
+        ]) {
+          g.save();
+          g.translate(x, y);
+          g.scale(s, s);
+          path("M-20 -8Q-6 -8 0 0Q12 -13 23 -12Q8 -7 0 6Q-10 -5 -20 -8Z", "#20418b");
+          g.restore();
+        }
+        function ridge(points, color, roughness) {
+          let d = `M0 300L${points[0].join(" ")}`;
+          for (let i = 1; i < points.length; i++) {
+            const [a, b] = points[i - 1],
+              [x, y] = points[i];
+            for (let k = a; k < x; k += 4)
+              d += `L${k} ${b + ((y - b) * (k - a)) / (x - a) + roughness * (rand() - 0.5)}`;
+          }
+          path(d + "L1200 300Z", color);
+        }
+        ridge(
+          [
+            [0, 105],
+            [446, 92],
+            [558, 135],
+            [594, 115],
+            [710, 164],
+            [785, 142],
+            [810, 157],
+            [888, 191],
+            [966, 158],
+            [1037, 186],
+            [1200, 79],
+          ],
+          "#978faf",
+          6,
+        );
+        ridge(
+          [
+            [0, 125],
+            [576, 149],
+            [647, 135],
+            [708, 177],
+            [738, 154],
+            [805, 182],
+            [874, 209],
+            [980, 231],
+            [1081, 166],
+            [1200, 108],
+          ],
+          "#617fc0",
+          7,
+        );
+        ridge(
+          [
+            [0, 72],
+            [335, 103],
+            [486, 178],
+            [525, 155],
+            [555, 160],
+            [660, 212],
+            [752, 228],
+            [950, 241],
+            [1065, 214],
+            [1148, 156],
+            [1200, 142],
+          ],
+          "#305eb0",
+          10,
+        );
+        rect(0, 245, 1200, 176, gradient(0, 248, 0, 410, "#8ac8f7", "#418fdf", "#1454aa"));
+        for (let i = 0; i < 340; i++) {
+          const y = 245 + rand() * 166,
+            x = 430 + rand() * 800;
+          rect(
+            x,
+            y,
+            rand() * 47 + 3,
+            rand() * 3,
+            Math.abs(x - 912) < rand() * (130 - (y - 245) * 0.48) ? "#ffe6a6c7" : "#b8e2ff63",
+          );
+        }
+        function tree(x, y, h, color) {
+          path(
+            `M${x} ${y - h}l${h * 0.1} ${h * 0.38}h${-h * 0.04}l${h * 0.1} ${h * 0.31}h${-h * 0.075}l${h * 0.125} ${h * 0.31}h${-h * 0.42}l${h * 0.125} ${-h * 0.31}h${-h * 0.075}l${h * 0.1} ${-h * 0.31}h${-h * 0.04}Z`,
+            color,
+          );
+        }
+        path("M937 255Q988 237 1034 231Q1130 216 1200 175V266Z", "#17418a");
+        for (let i = 0; i < 130; i++) {
+          const x = 982 + rand() * 233;
+          tree(x, 252 - (x - 985) * 0.175, rand() * 33 + 10, "#17418a");
+        }
+        // 岸边的塔与远山
+        g.save();
+        g.translate(1074, 224);
+        rect(-12, -83, 24, 89, "#143775");
+        rect(-1, -122, 2, 38, "#143775");
+        disk(0, -111, 3, "#143775");
+        for (let j = 0; j < 5; j++) {
+          const s = 1 - j * 0.105;
+          g.save();
+          g.translate(0, j * -18);
+          g.scale(s, 1);
+          rect(-20, -16, 40, 17, "#15397c");
+          path("M-37 -19Q-18 -16 0 -33Q18 -16 37 -19L28 -12H-28Z", "#122e65");
+          for (let i = -1; i < 2; i++) rect(i * 11 - 2, -10, 4, 5, "#ffbf61");
+          g.restore();
+        }
+        g.restore();
+        // 高架桥和列车
+        g.save();
+        g.translate(0, 312);
+        g.rotate(-0.024);
+        for (let x = 40; x < 1250; x += 114) {
+          rect(x, -3, 15, 150, "#142f70");
+          path(`M${x - 13} 1h43l-14 23h-17Z`, "#142f70");
+          rect(x + 12, 24, 4, 130, "#456298");
+        }
+        rect(0, -7, 1250, 13, "#193575");
+        rect(0, -6, 1250, 3, "#638ecb");
+        rect(0, 5, 1250, 3, "#10285c");
+        for (let x = 457; x < 1220; x += 205) {
+          rect(x, -78, 3, 88, "#143772");
+          rect(x - 6, -72, 27, 2, "#153675");
+          path(`M${x} -67q97 18 205 0M${x} -55H${x + 205}`, null, "#284882", 1.5);
+        }
+        path(
+          "M0 -48H889C948 -48 965 -22 1015 -18Q1033 -14 1012 -7H0Z",
+          gradient(0, -46, 0, -7, "#fffde8", "#fff", "#b8dbff"),
+        );
+        path("M0 -19H983L1009 -13H0Z", "#ff734d");
+        path("M893 -44Q924 -45 961 -25L920 -27Z", "#1e3b78");
+        for (let x = 157; x < 881; x += 144) {
+          rect(x, -45, 3, 37, "#446098");
+          rect(x + 9, -40, 12, 28, "#7592c2");
+          for (let i = 0; i < 6; i++) rect(x + 29 + i * 18, -38, 13, 11, "#203a72");
+        }
+        g.restore();
+        for (let j = 0; j < 200; j++) {
+          const x = rand() * 1280;
+          tree(
+            x,
+            425,
+            Math.max(0, 1 - x / 710) * 160 + rand() * 42 + Math.max(0, x - 1010) * 0.78,
+            "#102f71",
+          );
+        }
+        for (let j = 0; j < 65; j++) {
+          const x = 980 + rand() * 230;
+          tree(x, 437, rand() * (x - 980) * 0.64, "#0d265d");
+        }
+        rect(0, 0, 775, 410, gradient(0, 0, 775, 0, "#072965", "#0a3376fa", "#113e8ed6", "#114d9400"));
+        const pixels = g.getImageData(0, 0, 1200, 410);
+        for (let i = 0; i < pixels.data.length; i += 4) {
+          const grain = (rand() - 0.5) * 11;
+          for (let j = 0; j < 3; j++) pixels.data[i + j] += grain;
+        }
+        g.putImageData(pixels, 0, 0);
+        g.lineJoin = "round";
+        g.lineCap = "round";
+        path(
+          "M71 63h24q7 0 7 7v19q0 7-7 7H71q-7 0-7-7V70q0-7 7-7ZM65 82h36m-28 7h1m16 0h1M73 97l-5 6m25-6 5 6",
+          null,
+          "#fff",
+          4,
+        );
+        text("12 月 20 日   周日", 123, 96, 38, 500, "#fff");
+        text("17:42", 53, 249, 154, 700, "#fff", "Arial,sans-serif");
+        text("抵达杭州东站", 63, 348, 62, 700, "white");
+        g.restore();
+        const label = "#65728a";
+        for (const [x, title, info] of [
+          [60, "出发站", "上海虹桥"],
+          [394, "车次", "G7521"],
+          [647, "票价", "¥73.00"],
+          [907, "座位", "05车 06A"],
+        ]) {
+          text(title, x, 476, 32, 500, label);
+          text(info, x, 543, 46, 700);
+        }
+        rect(0, 590, 1200, 134, "#f0f6ff");
+        path("M90 695C82 681 59 663 59 645a31 31 0 0 1 62 0C121 663 98 681 90 695Z", "#2659e8");
+        disk(90, 644, 12, "#f0f6ff");
+        text("接站点", 150, 674, 43, 500, "#4d6181");
+        text("东广场 · 3 号出站口", 336, 676, 52, 700);
+        text("乘客    林小雨", 60, 794, 40, 600);
+        text("订单号    YX 2037 6195", 60, 855, 35, 500, label);
+        for (let x = 780; x < 1138; ) {
+          const w = Math.floor(rand() * 8) + 2;
+          rect(x, 765, w, 92, "#253954");
+          x += w + Math.floor(rand() * 8) + 2;
+        }
+        return c;
+      }
+      const source = $("source"),
+        sheet = $("sheet"),
+        stage = $("editStage"),
+        out = $("result"),
+        shade = $("shade");
+      const MAX_PIXELS = 20000000,
+        MAX_EDGE = 16384,
+        MAX_BOXES = 32;
+      let people = [],
+        current = 0,
+        demo = false,
+        loaded = false,
+        zoom = 1,
+        scale = 1,
+        ox = 0,
+        oy = 0,
+        hand = false,
+        drag = null;
+      let loadSerial = 0,
+        timer,
+        frame,
+        outputValid = false;
+      const active = () => people[current];
+      const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+      const group = (name, boxes = []) => ({
+        name,
+        boxes,
+        selected: boxes.length - 1,
+        history: [],
+        redo: [],
+        layout: "stack",
+      });
+      const box = (x, y, w, h) => ({ x, y, w, h });
+      const copyBoxes = (boxes) => boxes.map((b) => ({ ...b }));
+      function tell(msg) {
+        clearTimeout(timer);
+        $("toast").textContent = msg;
+        $("toast").hidden = false;
+        timer = setTimeout(() => ($("toast").hidden = true), 3000);
+      }
+      function ask(title, msg, label, action) {
+        $("confirmTitle").textContent = title;
+        $("question").textContent = msg;
+        $("yes").textContent = label;
+        $("yes").onclick = () => {
+          $("confirm").close();
+          $("yes").onclick = null;
+          action();
+        };
+        $("confirm").showModal();
+      }
+      document
+        .querySelectorAll("[data-close]")
+        .forEach((b) => (b.onclick = () => b.closest("dialog").close()));
+      $("helpBtn").onclick = () => $("help").showModal();
+      function tabs() {
+        $("people").replaceChildren();
+        people.forEach((p, i) => {
+          const wrap = document.createElement("div"),
+            btn = document.createElement("button"),
+            name = document.createElement("span");
+          name.textContent = p.name;
+          btn.append(name);
+          btn.title = p.name;
+          btn.setAttribute("aria-pressed", i === current);
+          wrap.className = "person";
+          btn.onclick = () => {
+            if (i !== current) {
+              cancelDrag();
+              current = i;
+              tabs();
+              render();
+              $("people").children[i].firstChild.focus({ preventScroll: true });
+            }
+          };
+          wrap.append(btn);
+          if (i === current) {
+            wrap.classList.add("active");
+            const edit = document.createElement("button");
+            edit.className = "edit";
+            edit.append(icon("edit"));
+            edit.title = "修改分享对象";
+            edit.setAttribute("aria-label", edit.title);
+            edit.onclick = () => nameDialog(false);
+            wrap.append(edit);
+          }
+          $("people").append(wrap);
+        });
+        const add = document.createElement("button");
+        add.id = "add";
+        add.className = "quiet";
+        add.append(icon("plus"), "新建");
+        add.onclick = () => nameDialog(true);
+        add.disabled = !loaded;
+        $("people").append(add);
+      }
+      function nameDialog(create) {
+        const field = $("name"),
+          d = $("naming");
+        $("nameTitle").textContent = create ? "新建一份" : "修改这份的名称";
+        field.value = create ? "" : active().name;
+        $("deletePerson").hidden = create || people.length === 1;
+        const ok = $("confirmName");
+        ok.textContent = create ? "新建" : "保存";
+        const value = () => field.value.replace(/[\u0000-\u001f\u202a-\u202e\u2066-\u2069]/g, "").trim();
+        field.oninput = () => {
+          ok.disabled = !value() || people.some((p, i) => (create || i !== current) && p.name === value());
+        };
+        field.oninput();
+        field.onkeydown = (e) => {
+          if (e.key === "Enter" && !e.isComposing) ok.click();
+        };
+        ok.onclick = () => {
+          if (create) {
+            current = people.length;
+            people.push(group(value()));
+          } else active().name = value();
+          field.value = "";
+          d.close();
+          tabs();
+          render();
+        };
+        $("deletePerson").onclick = () => {
+          d.close();
+          ask("删除这份选区？", "只会删除这个对象和对应的选区。其他人的选区不会变化。", "删除", () => {
+            people.splice(current, 1);
+            current = Math.max(0, current - 1);
+            tabs();
+            render();
+          });
+        };
+        d.showModal();
+        field.select();
+      }
+      $("naming").onclose = () => {
+        $("name").value = "";
+      };
+      function replace(image, example = false) {
+        cancelDrag();
+        loadSerial++;
+        demo = example;
+        loaded = !!image;
+        current = 0;
+        people = demo
+          ? [
+              group("接站人", [box(0, 0, 1200, 410), box(0, 590, 1200, 134)]),
+              group("报销", [box(35, 427, 827, 144), box(35, 748, 592, 128)]),
+            ]
+          : [group("朋友"), group("AI 助手")];
+        source.width = image?.width || 1;
+        source.height = image?.height || 1;
+        const ctx = source.getContext("2d", { alpha: false });
+        ctx.fillStyle = "white";
+        ctx.fillRect(0, 0, source.width, source.height);
+        if (image) ctx.drawImage(image, 0, 0);
+        $("demoLabel").hidden = !demo;
+        $("example").querySelector("span").textContent = demo ? "重置示例" : "体验示例";
+        $("example").title = demo ? "重置示例" : "体验示例";
+        $("example").setAttribute("aria-label", $("example").title);
+        sheet.hidden = !loaded;
+        $("emptySource").hidden = loaded;
+        $("wipe").disabled = !loaded;
+
+        $("toast").hidden = true;
+        tabs();
+        setHand(false);
+        fit();
+        render();
+      }
+      $("example").onclick = () => {
+        const use = () => replace(ticket(), true);
+        if (!loaded) use();
+        else
+          ask(
+            demo ? "重置车票示例？" : "换成示例车票？",
+            "当前图片、分享对象和选区会被替换。已保存的图片不受影响。",
+            "继续",
+            use,
+          );
+      };
+      $("wipe").onclick = () =>
+        ask(
+          "清空本页内容？",
+          "移除原图、所有分享对象的选区和撤销记录。不会删除设备里的文件或剪贴板内容。",
+          "全部清空",
+          () => replace(null),
+        );
+      $("open").onclick = $("choose").onclick = () => $("file").click();
+      $("file").onchange = (e) => {
+        const file = e.target.files[0];
+        e.target.value = "";
+        if (file) load(file);
+      };
+      $("confirm").onclose = () => {
+        if (!$("confirm").open) $("yes").onclick = null;
+      };
+      async function load(file, confirmed = false) {
+        if (document.querySelector("dialog[open]")) return;
+        if (
+          !confirmed &&
+          !demo &&
+          loaded &&
+          people.some((p) => p.boxes.length || p.history.length || p.redo.length)
+        ) {
+          ask("打开新图片？", "会清空当前图片的全部选区和撤销记录。请先保存需要的结果。", "打开新图", () =>
+            load(file, true),
+          );
+          return;
+        }
+        const serial = ++loadSerial;
+        if (!/^image\/(png|jpeg|webp|avif|gif|bmp)$/i.test(file.type))
+          return tell("请用 PNG、JPEG、WebP、AVIF、GIF 或 BMP 图片");
+        if (file.size > 40 * 1024 * 1024) return tell("图片超过 40 MB，请先裁小再打开");
+        let bitmap;
+        try {
+          bitmap = await createImageBitmap(file, { imageOrientation: "from-image" });
+          if (serial !== loadSerial || document.querySelector("dialog[open]")) return;
+          if (!fits(bitmap.width, bitmap.height))
+            return tell("图片尺寸过大，请裁到 2000 万像素以内，单边不超过 16384 像素");
+          replace(bitmap);
+          tell("新图默认不分享任何内容，请拖动框选");
+        } catch {
+          if (serial === loadSerial) tell("图片打不开，请换一张 PNG 或 JPEG 图片");
+        } finally {
+          bitmap?.close();
+        }
+      }
+      window.addEventListener("paste", (e) => {
+        if (document.querySelector("dialog[open]")) return;
+        const f = Array.from(e.clipboardData?.files || []).find((i) => i.type.startsWith("image/"));
+        if (f) {
+          e.preventDefault();
+          load(f);
+        } else tell("请粘贴图片，或点「打开图片」");
+      });
+      window.addEventListener("dragover", (e) => {
+        e.preventDefault();
+        if (!document.querySelector("dialog[open]") && e.dataTransfer.types.includes("Files"))
+          $("drop").hidden = false;
+      });
+      window.addEventListener("dragleave", (e) => {
+        if (!e.relatedTarget) $("drop").hidden = true;
+      });
+      window.addEventListener("drop", (e) => {
+        e.preventDefault();
+        $("drop").hidden = true;
+        const files = e.dataTransfer.files;
+        if (files.length === 1) load(files[0]);
+        else tell("请每次拖入一张图片");
+      });
+      function fits(w, h) {
+        return w > 0 && h > 0 && w <= MAX_EDGE && h <= MAX_EDGE && w * h <= MAX_PIXELS;
+      }
+      // 各对象的历史独立，只保存框的坐标。
+      function snapshot() {
+        return { boxes: copyBoxes(active().boxes), selected: active().selected };
+      }
+      function store(prev) {
+        const p = active();
+        p.history.push(prev);
+        if (p.history.length > 80) p.history.shift();
+        p.redo = [];
+      }
+      function mutate(change) {
+        if (drag || !loaded) return;
+        const prev = snapshot();
+        change(active());
+        store(prev);
+        render();
+      }
+      function historyStep(redo) {
+        if (drag) return;
+        const p = active(),
+          [from, to] = redo ? [p.redo, p.history] : [p.history, p.redo];
+        if (!from.length) return;
+        to.push(snapshot());
+        Object.assign(p, from.pop());
+        render();
+      }
+      $("undo").onclick = () => historyStep(false);
+      $("redo").onclick = () => historyStep(true);
+      $("reset").onclick = () =>
+        mutate((p) => {
+          p.boxes = [];
+          p.selected = -1;
+        });
+      $("remove").onclick = () =>
+        mutate((p) => {
+          p.boxes.splice(p.selected, 1);
+          p.selected = Math.min(p.selected, p.boxes.length - 1);
+        });
+      for (const mode of ["stack", "place"])
+        $(mode).onclick = () => {
+          if (!drag) {
+            active().layout = mode;
+            render();
+          }
+        };
+      function render() {
+        if (frame) {
+          cancelAnimationFrame(frame);
+          frame = 0;
+        }
+        const p = active();
+        $("undo").disabled = !p.history.length;
+        $("redo").disabled = !p.redo.length;
+        $("remove").disabled = p.selected < 0;
+        $("reset").disabled = !p.boxes.length;
+        for (const mode of ["stack", "place"]) {
+          $(mode).setAttribute("aria-pressed", p.layout === mode);
+          $(mode).disabled = !loaded;
+        }
+        drawMarks();
+        compose();
+      }
+      function drawMarks() {
+        $("marks").replaceChildren();
+        if (!loaded) {
+          shade.width = shade.height = 1;
+          return;
+        }
+        const p = active(),
+          sw = source.width * scale,
+          sh = source.height * scale;
+        const shadeScale = Math.min(1, 2048 / Math.max(sw, sh));
+        shade.width = Math.ceil(sw * shadeScale);
+        shade.height = Math.ceil(sh * shadeScale);
+        const ctx = shade.getContext("2d");
+        ctx.fillStyle = p.boxes.length ? "rgba(23,37,68,.19)" : "rgba(23,37,68,.025)";
+        ctx.fillRect(0, 0, shade.width, shade.height);
+        ctx.scale(shade.width / source.width, shade.height / source.height);
+        p.boxes.forEach((b, i) => {
+          ctx.clearRect(b.x, b.y, b.w, b.h);
+          const layer = document.createElement("div");
+          layer.className = "box" + (p.selected === i ? " hot" : "");
+          Object.assign(layer.style, {
+            left: b.x * scale + "px",
+            top: b.y * scale + "px",
+            width: b.w * scale + "px",
+            height: b.h * scale + "px",
+            zIndex: p.selected === i ? 2 : 1,
+          });
+          const label = document.createElement("span");
+          label.className = "number";
+          label.textContent = i + 1;
+          layer.append(label);
+          if (p.selected === i && !hand) {
+            for (const [x, y] of [
+              [0, 0],
+              [0, 100],
+              [100, 100],
+              [100, 0],
+            ]) {
+              const knob = document.createElement("i");
+              knob.className = "knob";
+              knob.style.left = x + "%";
+              knob.style.top = y + "%";
+              layer.append(knob);
+            }
+          }
+          $("marks").append(layer);
+        });
+      }
+      // 结果始终是一张独立的不透明位图。所有拷贝均为原始整数坐标、1:1，不引入选区外的插值采样。
+      function compose() {
+        const { boxes, layout } = active(),
+          stack = layout === "stack";
+        const w = stack ? Math.max(0, ...boxes.map((b) => b.w)) : source.width;
+        const h = stack ? boxes.reduce((v, b) => v + b.h, 0) : source.height;
+        const valid = loaded && boxes.length > 0 && fits(w, h);
+        out.hidden = !valid;
+        $("empty").hidden = valid;
+        $("output").classList.toggle("empty", !valid);
+        if (!valid) {
+          out.width = out.height = 1;
+          $("empty").querySelector("b").textContent = boxes.length ? "拼接后图片过大" : "还没有选中内容";
+          $("empty").querySelector("p").textContent = boxes.length
+            ? "请改用原位，或减少选区。"
+            : loaded
+              ? "在原图上拖一个框，只留下想分享的部分。"
+              : "请先打开一张图片。";
+        } else {
+          if (out.width !== w || out.height !== h) {
+            out.width = w;
+            out.height = h;
+          }
+          const ctx = out.getContext("2d", { alpha: false });
+          ctx.imageSmoothingEnabled = false;
+          ctx.fillStyle = "white";
+          ctx.fillRect(0, 0, w, h);
+          let top = 0;
+          for (const { x, y, w: bw, h: bh } of boxes) {
+            ctx.drawImage(
+              source,
+              x,
+              y,
+              bw,
+              bh,
+              stack ? Math.floor((w - bw) / 2) : x,
+              stack ? top : y,
+              bw,
+              bh,
+            );
+            top += bh;
+          }
+        }
+        outputValid = valid;
+        for (const id of ["save", "copy", "expand", "jump"]) $(id).disabled = !valid || !!drag;
+        $("status").textContent = valid ? `${boxes.length} 个选区` : "暂无结果";
+        if (valid) {
+          const info = document.createElement("span");
+          info.className = "more";
+          info.textContent = ` · ${w} × ${h}`;
+          $("status").append(info);
+        }
+        $("status").previousElementSibling.style.display = valid ? "" : "none";
+      }
+      // 编辑器里的缩放和平移不影响导出的像素坐标。
+      function baseScale() {
+        const pad = stage.clientWidth < 460 ? 27 : 40;
+        return Math.min(
+          2,
+          (stage.clientWidth - pad * 2) / source.width,
+          (stage.clientHeight - 2 * (stage.clientHeight < 400 ? 20 : 30)) / source.height,
+        );
+      }
+      function position() {
+        const w = source.width * scale,
+          h = source.height * scale;
+        function bound(offset, size, space) {
+          return size < space - 25 ? (space - size) / 2 : clamp(offset, space - size - 28, 28);
+        }
+        ox = bound(ox, w, stage.clientWidth);
+        oy = bound(oy, h, stage.clientHeight);
+        Object.assign(sheet.style, { left: ox + "px", top: oy + "px", width: w + "px", height: h + "px" });
+        $("fit").textContent = loaded ? `${Math.max(1, Math.round(scale * 100))}%` : "适应";
+        $("less").disabled = !loaded || zoom <= 1;
+        $("more").disabled = !loaded || zoom >= 24;
+        $("fit").disabled = !loaded;
+        $("pan").disabled = !loaded;
+        $("select").disabled = !loaded;
+      }
+      function fit() {
+        if (drag) cancelDrag();
+        zoom = 1;
+        scale = baseScale();
+        ox = (stage.clientWidth - source.width * scale) / 2;
+        oy = (stage.clientHeight - source.height * scale) / 2;
+        position();
+        drawMarks();
+      }
+      function zoomBy(factor, cx = stage.clientWidth / 2, cy = stage.clientHeight / 2) {
+        if (drag || !loaded) return;
+        const old = scale;
+        zoom = clamp(zoom * factor, 1, 24);
+        scale = baseScale() * zoom;
+        ox = cx - ((cx - ox) * scale) / old;
+        oy = cy - ((cy - oy) * scale) / old;
+        position();
+        drawMarks();
+      }
+      function setHand(on) {
+        hand = on;
+        sheet.classList.toggle("hand", on);
+        sheet.style.cursor = "";
+        $("pan").setAttribute("aria-pressed", on);
+        $("select").setAttribute("aria-pressed", !on);
+        $("guide").textContent = on ? "放大后拖动平移" : "拖动框选 · 拖角调整";
+        drawMarks();
+      }
+      $("select").onclick = () => setHand(false);
+      $("pan").onclick = () => setHand(true);
+      $("fit").onclick = fit;
+      $("less").onclick = () => zoomBy(1 / 1.5);
+      $("more").onclick = () => zoomBy(1.5);
+      stage.addEventListener(
+        "wheel",
+        (e) => {
+          if (!loaded || drag) return;
+          if (e.ctrlKey || e.metaKey) {
+            e.preventDefault();
+            const r = stage.getBoundingClientRect();
+            zoomBy(e.deltaY < 0 ? 1.2 : 1 / 1.2, e.clientX - r.left, e.clientY - r.top);
+          } else if (zoom > 1) {
+            const a = ox,
+              b = oy;
+            ox -= e.deltaX;
+            oy -= e.deltaY;
+            position();
+            if (ox !== a || oy !== b) e.preventDefault();
+          }
+        },
+        { passive: false },
+      );
+      function point(e) {
+        const r = sheet.getBoundingClientRect();
+        return [
+          clamp((e.clientX - r.left) / scale, 0, source.width),
+          clamp((e.clientY - r.top) / scale, 0, source.height),
+        ];
+      }
+      function hit(x, y, touch) {
+        const { boxes, selected } = active();
+        const order = boxes
+          .map((_, i) => i)
+          .reverse()
+          .filter((i) => i !== selected);
+        if (selected >= 0) order.unshift(selected);
+        for (const index of order) {
+          const b = boxes[index];
+          if (index === selected) {
+            const right = x > b.x + b.w / 2,
+              bottom = y > b.y + b.h / 2;
+            const dx = Math.abs(x - (right ? b.x + b.w : b.x)),
+              dy = Math.abs(y - (bottom ? b.y + b.h : b.y));
+            const limit = touch ? 15 : 9;
+            if (
+              dx * scale <= Math.min(limit, Math.max(4, b.w * scale * 0.35)) &&
+              dy * scale <= Math.min(limit, Math.max(4, b.h * scale * 0.35))
+            )
+              return {
+                kind: "resize",
+                index,
+                anchor: [right ? b.x : b.x + b.w, bottom ? b.y : b.y + b.h],
+                cursor: right === bottom ? "nwse-resize" : "nesw-resize",
+              };
+          }
+          if (x >= b.x && y >= b.y && x <= b.x + b.w && y <= b.y + b.h)
+            return { kind: "move", index, cursor: "move" };
+        }
+        return { kind: "new", index: boxes.length, cursor: "crosshair" };
+      }
+      function betweenPoints(a, b, x, y) {
+        const l = Math.ceil(Math.min(a, x)),
+          t = Math.ceil(Math.min(b, y));
+        return box(l, t, Math.floor(Math.max(a, x)) - l, Math.floor(Math.max(b, y)) - t);
+      }
+      // 仅在编辑画布上取消浏览器的惯性滑动，以免快速松手后的第一次轻触被吞掉。
+      sheet.addEventListener(
+        "touchmove",
+        (e) => {
+          if (e.cancelable) e.preventDefault();
+        },
+        { passive: false },
+      );
+      sheet.oncontextmenu = (e) => e.preventDefault();
+      $("source").ondragstart = (e) => e.preventDefault();
+      sheet.onpointerdown = (e) => {
+        if (drag || !loaded || e.button !== 0 || !e.isPrimary) return;
+        e.preventDefault();
+        sheet.focus({ preventScroll: true });
+        const [x, y] = point(e);
+        const info = hand ? { kind: "pan", cursor: "grabbing" } : hit(x, y, e.pointerType === "touch");
+        if (info.kind === "new" && active().boxes.length >= MAX_BOXES)
+          return tell(`每份最多 ${MAX_BOXES} 个选区`);
+        drag = {
+          ...info,
+          x,
+          y,
+          id: e.pointerId,
+          cx: e.clientX,
+          cy: e.clientY,
+          ox,
+          oy,
+          prev: snapshot(),
+          changed: false,
+        };
+        sheet.setPointerCapture(e.pointerId);
+        sheet.style.cursor = info.cursor;
+        if (info.kind === "move" || info.kind === "resize") active().selected = info.index;
+        drawMarks();
+      };
+      function move(e) {
+        if (!loaded) return;
+        const [x, y] = point(e);
+        if (!drag) {
+          if (!hand && e.pointerType !== "touch") sheet.style.cursor = hit(x, y, false).cursor;
+          return;
+        }
+        if (e.pointerId !== drag.id) return;
+        const d = drag,
+          p = active();
+        if (d.kind === "pan") {
+          ox = d.ox + e.clientX - d.cx;
+          oy = d.oy + e.clientY - d.cy;
+          position();
+          return;
+        }
+        if (!d.changed && Math.hypot(d.cx - e.clientX, d.cy - e.clientY) < 3) return;
+        const original = d.prev.boxes[d.index];
+        let b;
+        if (d.kind === "move") {
+          b = {
+            ...original,
+            x: clamp(Math.round(original.x + x - d.x), 0, source.width - original.w),
+            y: clamp(Math.round(original.y + y - d.y), 0, source.height - original.h),
+          };
+        } else {
+          const [ax, ay] = d.anchor || [d.x, d.y];
+          b = betweenPoints(ax, ay, x, y);
+          if (b.w < 1 || b.h < 1) {
+            if (!d.changed) return;
+            p.boxes = copyBoxes(d.prev.boxes);
+            p.selected = d.prev.selected;
+            d.changed = false;
+            render();
+            return;
+          }
+        }
+        d.changed = true;
+        p.boxes[d.index] = b;
+        p.selected = d.index;
+        if (!frame)
+          frame = requestAnimationFrame(() => {
+            frame = 0;
+            drawMarks();
+            compose();
+          });
+      }
+      sheet.onpointermove = move;
+      function finish(cancel) {
+        if (!drag) return;
+        const d = drag;
+        drag = null;
+        if (cancel) Object.assign(active(), d.prev);
+        else if (d.changed) store(d.prev);
+        if (sheet.hasPointerCapture(d.id)) sheet.releasePointerCapture(d.id);
+        sheet.style.cursor = "";
+        render();
+      }
+      function cancelDrag() {
+        finish(true);
+      }
+      sheet.onpointerup = (e) => {
+        if (drag?.id === e.pointerId) {
+          move(e);
+          finish(false);
+        }
+      };
+      sheet.onpointercancel = sheet.onlostpointercapture = (e) => {
+        if (drag?.id === e.pointerId) cancelDrag();
+      };
+      window.addEventListener("blur", cancelDrag);
+      window.addEventListener("pagehide", () => {
+        if (!demo) {
+          for (const d of document.querySelectorAll("dialog[open]")) d.close();
+          replace(null);
+        }
+      });
+      window.addEventListener("keydown", (e) => {
+        if (document.querySelector("dialog[open]") || !loaded || e.isComposing) return;
+        if (drag) {
+          if (e.key === "Escape") cancelDrag();
+          return;
+        }
+        const key = e.key.toLowerCase(),
+          p = active();
+        if (e.ctrlKey || e.metaKey) {
+          if (key === "z") {
+            e.preventDefault();
+            historyStep(e.shiftKey);
+          }
+          return;
+        }
+        if (e.altKey) return;
+        if (key === "n") {
+          if (p.boxes.length === MAX_BOXES) return tell("已达到选区上限");
+          const w = Math.max(1, Math.floor(Math.min(source.width, stage.clientWidth / scale) * 0.45)),
+            h = Math.max(1, Math.floor(Math.min(source.height, stage.clientHeight / scale) * 0.22));
+          const x = clamp(Math.floor((stage.clientWidth / 2 - ox) / scale - w / 2), 0, source.width - w),
+            y = clamp(Math.floor((stage.clientHeight / 2 - oy) / scale - h / 2), 0, source.height - h);
+          mutate((p) => {
+            p.selected = p.boxes.length;
+            p.boxes.push(box(x, y, w, h));
+          });
+          sheet.focus({ preventScroll: true });
+          return;
+        }
+        if (!p.boxes.length) return;
+        if (key === "delete" || key === "backspace") {
+          e.preventDefault();
+          $("remove").click();
+          return;
+        }
+        if (key === "[" || key === "]") {
+          p.selected = (p.selected + (key === "[" ? -1 : 1) + p.boxes.length) % p.boxes.length;
+          drawMarks();
+          return;
+        }
+        const delta = { arrowleft: [-1, 0], arrowright: [1, 0], arrowup: [0, -1], arrowdown: [0, 1] }[key];
+        if (!delta) return;
+        e.preventDefault();
+        const [dx, dy] = delta;
+        mutate((p) => {
+          const b = p.boxes[p.selected];
+          if (e.shiftKey) {
+            b.w = clamp(b.w + dx, 1, source.width - b.x);
+            b.h = clamp(b.h + dy, 1, source.height - b.y);
+          } else {
+            b.x = clamp(b.x + dx, 0, source.width - b.w);
+            b.y = clamp(b.y + dy, 0, source.height - b.h);
+          }
+        });
+      });
+      // 展示与导出只读取结果画布。文件名固定，不带原图名和分享对象名。
+      function png() {
+        return new Promise((resolve, reject) =>
+          out.toBlob((blob) => (blob ? resolve(blob) : reject(new Error("无法生成图片"))), "image/png"),
+        );
+      }
+      $("save").onclick = async () => {
+        if (!outputValid || drag) return;
+        try {
+          const data = await png(),
+            a = document.createElement("a");
+          a.download = "只给.png";
+          a.href = URL.createObjectURL(data);
+          document.body.append(a);
+          a.click();
+          a.remove();
+          setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+        } catch {
+          tell("保存失败，请缩小选区后重试");
+        }
+      };
+      $("copy").onclick = async () => {
+        if (!outputValid || drag) return;
+        try {
+          await navigator.clipboard.write([new ClipboardItem({ "image/png": png() })]);
+          tell("已复制预览图，可粘贴到聊天框");
+        } catch {
+          tell("未能复制，剪贴板可能仍有原图。请用「保存图片」。");
+        }
+      };
+      function enlarge() {
+        if (!outputValid || drag) return;
+        const c = document.createElement("canvas");
+        c.width = out.width;
+        c.height = out.height;
+        c.getContext("2d").drawImage(out, 0, 0);
+        $("large").replaceChildren(c);
+        $("large").classList.remove("actual");
+        $("actual").querySelector("span").textContent = "实际尺寸";
+        c.onclick = $("actual").onclick = () => {
+          const actual = $("large").classList.toggle("actual");
+          $("actual").querySelector("span").textContent = actual ? "适应窗口" : "实际尺寸";
+        };
+        $("show").showModal();
+      }
+      $("show").onclose = () => {
+        $("large").replaceChildren();
+        $("actual").onclick = null;
+      };
+      $("output").onclick = $("expand").onclick = $("jump").onclick = enlarge;
+      replace(ticket(), true);
+      new ResizeObserver(() => fit()).observe(stage);
+    </script>
+  </body>
+</html>
